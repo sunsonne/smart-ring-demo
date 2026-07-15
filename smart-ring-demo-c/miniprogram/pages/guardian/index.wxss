@@ -1,0 +1,37 @@
+.watermark {
+  background: #fef3c7;
+  color: #b45309;
+  text-align: center;
+  font-size: 24rpx;
+  padding: 12rpx;
+  border-radius: 8rpx;
+  margin-bottom: 24rpx;
+}
+.row {
+  display: flex; align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+.row:last-child { border-bottom: none; }
+.row-label { width: 200rpx; color: #6b7280; font-size: 28rpx; }
+.row-value { color: #1f2937; font-size: 28rpx; }
+.row-input { flex: 1; font-size: 28rpx; }
+.code-input { flex: 1; }
+.sms-row { gap: 16rpx; }
+.sms-btn {
+  background: #e0e9ff; color: #0052d9;
+  padding: 12rpx 20rpx; border-radius: 8rpx;
+  font-size: 24rpx; white-space: nowrap;
+}
+.sms-btn.disabled { background: #f3f4f6; color: #909399; }
+
+.checkbox {
+  width: 40rpx; height: 40rpx; border-radius: 50%;
+  border: 2rpx solid #c5c7cb;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 24rpx;
+  margin-top: 6rpx;
+}
+.checkbox.checked { background: #0052d9; border-color: #0052d9; }
+
+.submit { margin-top: 48rpx; }

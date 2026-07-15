@@ -1,0 +1,5 @@
+<view class="page">
+  <view class="policy-title">{{ title }}</view>
+  <view class="policy-body">{{ body }}</view>
+  <view class="tip" style="margin-top:48rpx;text-align:center">— Demo 占位内容 · 以法务终稿为准 —</view>
+</view>

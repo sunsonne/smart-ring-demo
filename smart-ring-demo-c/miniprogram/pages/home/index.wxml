@@ -1,0 +1,104 @@
+<view class="page home">
+  <!-- 顶部欢迎 -->
+  <view class="top-bar">
+    <view class="welcome">你好,{{ nickname || '健康使用者' }}</view>
+    <view class="settings-icon" bindtap="goSettings">⚙</view>
+  </view>
+
+  <!-- 撤回 banner -->
+  <view class="revoke-banner" wx:if="{{ revoked }}">
+    ⚠ 您已撤回健康数据授权,数据采集已停止。点击「设置 → 隐私设置」可重新授权。
+  </view>
+
+  <!-- 设备状态卡片 -->
+  <view class="card device-card" bindtap="goDeviceDetail">
+    <view class="card-title">设备状态</view>
+
+    <block wx:if="{{ !deviceStatus.bound }}">
+      <view class="device-empty">
+        <view class="ring-icon">💍</view>
+        <view class="empty-text">您还未绑定戒指</view>
+        <button class="btn-primary bind-btn" catchtap="goBind">立即绑定戒指</button>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="device-info">
+        <view class="ring-icon-sm {{ !deviceStatus.connected ? 'disc' : '' }}">💍</view>
+        <view class="device-meta">
+          <view class="device-sn">SN: {{ deviceStatus.deviceSnMasked }}</view>
+          <view class="device-status {{ deviceStatus.connected ? 'success' : 'warn' }}">
+            {{ deviceStatusText }}
+          </view>
+          <view class="device-last tip" wx:if="{{ lastReportRelative }}">
+            最近上报 {{ lastReportRelative }}
+          </view>
+        </view>
+      </view>
+      <view class="reconnect-row" wx:if="{{ !deviceStatus.connected }}">
+        <button class="btn-ghost" loading="{{ reconnecting }}" catchtap="reconnect">重新连接</button>
+      </view>
+    </block>
+  </view>
+
+  <!-- 今日健康卡片 -->
+  <view class="card today-card">
+    <view class="card-title">今日健康</view>
+    <block wx:if="{{ today.available }}">
+      <view class="metrics">
+        <view class="metric">
+          <view class="metric-value">{{ today.hrResting }}</view>
+          <view class="metric-label">静息心率 bpm</view>
+        </view>
+        <view class="metric">
+          <view class="metric-value">{{ today.spo2Avg }}</view>
+          <view class="metric-label">平均血氧 %</view>
+        </view>
+        <view class="metric">
+          <view class="metric-value">{{ today.sleepHours }}h</view>
+          <view class="metric-label">睡眠时长</view>
+        </view>
+        <view class="metric">
+          <view class="metric-value">{{ today.steps }}</view>
+          <view class="metric-label">步数</view>
+        </view>
+      </view>
+    </block>
+    <block wx:elif="{{ deviceStatus.bound }}">
+      <view class="collecting">
+        <view class="collecting-icon">⏳</view>
+        <view class="collecting-text">数据采集中,首份报告将在 24 小时内生成</view>
+        <view class="tip" style="margin-top:12rpx">演示提示:从 demo-tools 点「跳到 24h 后」可查看</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="collecting"><view class="tip">绑定戒指后即可查看健康数据</view></view>
+    </block>
+  </view>
+
+  <!-- 最新报告卡片 -->
+  <view class="card report-card" wx:if="{{ latestReport }}" bindtap="goReportDetail">
+    <view class="card-title">最新报告</view>
+    <view class="report-row">
+      <view>
+        <view class="report-date">{{ latestReport.reportDate }}</view>
+        <view class="report-title">{{ latestReport.title }}</view>
+      </view>
+      <view class="report-arrow">›</view>
+    </view>
+  </view>
+
+  <view class="card report-card" wx:else>
+    <view class="card-title">最新报告</view>
+    <view class="tip" style="margin-top:16rpx">暂无报告</view>
+  </view>
+
+  <view class="all-reports" bindtap="goReports">查看全部报告</view>
+
+  <!-- 客服入口 -->
+  <view class="kefu-row" bindtap="onKefuTap">
+    <text>客服与帮助 ›</text>
+  </view>
+
+  <view class="footer-brand">智能戒指 · 健康参考 · 本内容仅供参考,不构成医疗诊断</view>
+</view>

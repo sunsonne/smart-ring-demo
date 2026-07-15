@@ -1,0 +1,19 @@
+<view class="page login-page">
+  <view class="brand" bindtap="onLogoTap">
+    <view class="logo">💍</view>
+    <view class="brand-name">智能戒指</view>
+    <view class="brand-slogan">健康参考</view>
+  </view>
+
+  <view class="actions">
+    <button class="btn-primary" loading="{{ logging }}" bindtap="onWxLogin">
+      微信一键登录
+    </button>
+    <view class="skip-text" bindtap="onSkipPhone">手机号绑定为可选,可稍后在设置中完成</view>
+  </view>
+
+  <view class="footer">
+    <text>本 Demo 为产品原型演示,数据均为模拟</text>
+    <view class="fast-mode-tip" wx:if="{{ fastMode }}">⚡ 已开启快速模式</view>
+  </view>
+</view>

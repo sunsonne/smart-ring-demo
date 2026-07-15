@@ -1,0 +1,4 @@
+{
+  "desc": "demo 工程,不需要被微信索引",
+  "rules": [{ "action": "disallow", "page": "*" }]
+}

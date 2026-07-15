@@ -1,0 +1,62 @@
+<view class="page">
+  <view class="warn-bar">⚠ 演示工具页 · 仅 Demo 内可见</view>
+
+  <view class="card">
+    <view class="section-title">时间加速</view>
+    <view class="row">
+      <view>当前偏移:<text class="num">+ {{ offsetHours }}h</text></view>
+    </view>
+    <view class="btn-row">
+      <button class="btn-primary" bindtap="accelerate24h">跳到 24h 后</button>
+      <button class="btn-ghost" bindtap="resetTime">重置时间</button>
+    </view>
+    <view class="tip">用于演示「首份报告生成」与「日常使用」场景。</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">蓝牙场景</view>
+    <view class="chip-row">
+      <view
+        wx:for="{{ bleScenarios }}"
+        wx:key="*this"
+        class="chip {{ bleScenario === item ? 'active' : '' }}"
+        data-s="{{ item }}"
+        bindtap="setBle">
+        {{ item }}
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">健康数据场景</view>
+    <view class="chip-row">
+      <view
+        wx:for="{{ healthScenarios }}"
+        wx:key="*this"
+        class="chip {{ healthScenario === item ? 'active' : '' }}"
+        data-s="{{ item }}"
+        bindtap="setHealth">
+        {{ item }}
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">用户类型</view>
+    <view class="row">
+      <view>当前:<text class="num">{{ isMinor ? '未成年(< 14)' : '成年' }}</text></view>
+      <button class="btn-ghost" bindtap="toggleMinor" size="mini">切换</button>
+    </view>
+    <view class="tip">切换后请重置 demo 状态以重新进入流程。</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">快速模式</view>
+    <view class="row">
+      <view>关闭 mock 延迟(适合路演)</view>
+      <button class="btn-ghost" bindtap="toggleFast" size="mini">{{ fastMode ? 'ON' : 'OFF' }}</button>
+    </view>
+  </view>
+
+  <button class="btn-danger" bindtap="resetAll">重置 Demo 状态</button>
+</view>

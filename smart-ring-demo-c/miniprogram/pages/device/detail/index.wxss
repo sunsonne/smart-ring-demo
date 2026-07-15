@@ -1,0 +1,24 @@
+.ring-row { display: flex; align-items: center; }
+.ring-big { font-size: 120rpx; margin-right: 32rpx; }
+.ring-meta { flex: 1; }
+.ring-title { font-size: 36rpx; font-weight: 600; }
+.status { font-size: 26rpx; margin-top: 12rpx; }
+
+.info-row {
+  display: flex; justify-content: space-between;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+.info-row:last-child { border-bottom: none; }
+.info-label { color: #6b7280; }
+.info-value { color: #1f2937; }
+.tag {
+  display: inline-block;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 18rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  margin-left: 8rpx;
+}
+.unbind { margin: 48rpx 0 24rpx; }

@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/launch/index",
+    "pages/privacy/index",
+    "pages/login/index",
+    "pages/guardian/index",
+    "pages/home/index",
+    "pages/device/scan/index",
+    "pages/device/pair/index",
+    "pages/device/detail/index",
+    "pages/report/list/index",
+    "pages/report/detail/index",
+    "pages/report/share/index",
+    "pages/settings/index/index",
+    "pages/settings/privacy/index",
+    "pages/settings/about/index",
+    "pages/static/policy/index",
+    "pages/demo-tools/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "智能戒指",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f7fa"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {}
+}

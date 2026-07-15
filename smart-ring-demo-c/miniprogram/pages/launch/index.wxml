@@ -1,0 +1,6 @@
+<view class="launch">
+  <view class="logo">💍</view>
+  <view class="title">智能戒指</view>
+  <view class="subtitle">健康参考</view>
+  <view class="hint">{{ hint }}</view>
+</view>

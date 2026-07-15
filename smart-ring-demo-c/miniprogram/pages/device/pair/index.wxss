@@ -1,0 +1,36 @@
+.pair-page { text-align: center; padding-top: 96rpx; }
+.ring-anim {
+  font-size: 160rpx;
+  animation: spin 2.5s linear infinite;
+  display: inline-block;
+}
+.ring-anim.success { animation: none; }
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.device-name { font-size: 32rpx; font-weight: 500; margin-top: 24rpx; }
+
+.progress-bar {
+  width: 80%;
+  margin: 80rpx auto 24rpx;
+  height: 12rpx;
+  background: #e5e7eb;
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+.progress-inner { height: 100%; background: #0052d9; transition: width 0.4s ease; }
+.phase-label { color: #6b7280; font-size: 26rpx; }
+
+.fail-icon { font-size: 100rpx; color: #d54941; margin-top: 64rpx; }
+.fail-msg { font-size: 30rpx; color: #1f2937; margin-top: 24rpx; padding: 0 48rpx; }
+.fail-code { font-size: 22rpx; color: #909399; margin-top: 8rpx; }
+.fail-actions { padding: 64rpx 48rpx 0; }
+.revoke-link {
+  display: block;
+  text-align: center;
+  color: #0052d9;
+  text-decoration: underline;
+  font-size: 26rpx;
+  margin-top: 24rpx;
+}

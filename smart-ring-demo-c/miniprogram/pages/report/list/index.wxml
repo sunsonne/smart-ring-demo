@@ -1,0 +1,25 @@
+<view class="page">
+  <view wx:if="{{ items.length === 0 && !loading }}" class="empty">
+    <view class="empty-icon">📋</view>
+    <view class="empty-text">您的首份报告将在绑定戒指 24 小时后生成</view>
+  </view>
+
+  <view
+    class="report-item"
+    wx:for="{{ items }}"
+    wx:key="reportId"
+    data-id="{{ item.reportId }}"
+    bindtap="onItem">
+    <view class="item-left">
+      <view class="item-row">
+        <view class="item-tag {{ item.tag.cls }}">{{ item.tag.text }}</view>
+        <view class="item-date">{{ item.reportDate }}</view>
+        <view class="unread-dot" wx:if="{{ item.unread }}"></view>
+      </view>
+      <view class="item-title">{{ item.title }}</view>
+      <view class="item-summary">{{ item.summary }}</view>
+      <view class="item-algo">算法版本 {{ item.algoVersion }}</view>
+    </view>
+    <view class="item-arrow">›</view>
+  </view>
+</view>

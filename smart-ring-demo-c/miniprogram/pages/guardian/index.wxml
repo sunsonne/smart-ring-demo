@@ -1,0 +1,53 @@
+<view class="page">
+  <view class="watermark">未成年人专项</view>
+
+  <view class="card">
+    <view class="row">
+      <view class="row-label">出生年月</view>
+      <picker mode="date" fields="month" value="{{ birthYearMonth }}" bindchange="onBirthChange">
+        <view class="row-value">{{ birthYearMonth }}</view>
+      </picker>
+    </view>
+
+    <view class="row">
+      <view class="row-label">监护人姓名</view>
+      <input class="row-input" placeholder="请输入" value="{{ guardianName }}" bindinput="onNameInput" maxlength="20"/>
+    </view>
+
+    <view class="row">
+      <view class="row-label">与用户关系</view>
+      <picker range="{{ relations }}" range-key="label" value="{{ relationIndex }}" bindchange="onRelationChange">
+        <view class="row-value">{{ relationLabel }}</view>
+      </picker>
+    </view>
+
+    <view class="row">
+      <view class="row-label">监护人手机号</view>
+      <input class="row-input" type="number" maxlength="11" placeholder="请输入" value="{{ guardianPhone }}" bindinput="onPhoneInput"/>
+    </view>
+
+    <view class="row sms-row">
+      <view class="row-label">短信验证码</view>
+      <input class="row-input code-input" type="number" maxlength="6" placeholder="6 位验证码" value="{{ smsCode }}" bindinput="onCodeInput"/>
+      <view
+        class="sms-btn {{ cooldown > 0 || smsSending ? 'disabled' : '' }}"
+        bindtap="sendSms">
+        {{ cooldown > 0 ? cooldown + 's' : (smsSending ? '发送中' : '发送验证码') }}
+      </view>
+    </view>
+  </view>
+
+  <view class="consent-row" bindtap="toggleHealth">
+    <view class="checkbox {{ healthConsent ? 'checked' : '' }}">
+      <text wx:if="{{ healthConsent }}">✓</text>
+    </view>
+    <view class="label">
+      监护人同意收集未成年人健康数据
+      <text class="link" catchtap="openMinorPolicy">《未成年人专项条款》</text>
+    </view>
+  </view>
+
+  <button class="btn-primary submit" loading="{{ submitting }}" bindtap="onSubmit">
+    提交监护人同意
+  </button>
+</view>

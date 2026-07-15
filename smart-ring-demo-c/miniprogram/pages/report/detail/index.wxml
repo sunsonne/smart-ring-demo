@@ -1,0 +1,98 @@
+<view class="page" wx:if="{{ report }}">
+  <!-- 异常 Banner -->
+  <view class="abnormal-banner" wx:if="{{ isAbnormal }}">
+    ⚠ 检测到心率异常,建议关注。仅供健康参考。
+  </view>
+
+  <view class="card header-card">
+    <view class="report-date">{{ report.reportDate }}</view>
+    <view class="report-title">{{ report.title }}</view>
+    <view class="report-algo">算法版本 {{ report.algoVersion }}</view>
+  </view>
+
+  <!-- 心率 -->
+  <view class="card">
+    <view class="card-section-title">心率</view>
+    <view class="hr-row">
+      <view class="hr-stat">
+        <view class="hr-stat-v">{{ report.hr.resting }}</view>
+        <view class="hr-stat-l">静息</view>
+      </view>
+      <view class="hr-stat">
+        <view class="hr-stat-v">{{ report.hr.avg }}</view>
+        <view class="hr-stat-l">平均</view>
+      </view>
+      <view class="hr-stat">
+        <view class="hr-stat-v">{{ report.hr.max }}</view>
+        <view class="hr-stat-l">最高</view>
+      </view>
+      <view class="hr-stat">
+        <view class="hr-stat-v">{{ report.hr.min }}</view>
+        <view class="hr-stat-l">最低</view>
+      </view>
+    </view>
+    <canvas id="hr-canvas" type="2d" class="hr-canvas"></canvas>
+  </view>
+
+  <!-- 血氧 -->
+  <view class="card">
+    <view class="card-section-title">血氧</view>
+    <view class="hr-row">
+      <view class="hr-stat">
+        <view class="hr-stat-v">{{ report.spo2.avg }}%</view>
+        <view class="hr-stat-l">平均</view>
+      </view>
+      <view class="hr-stat">
+        <view class="hr-stat-v">{{ report.spo2.min }}%</view>
+        <view class="hr-stat-l">最低</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 睡眠 -->
+  <view class="card">
+    <view class="card-section-title">睡眠 · 总时长 {{ sleepTotalFmt }}</view>
+    <view class="sleep-bar">
+      <view class="seg seg-deep" style="width:{{ sleepRatio.deep }}%"></view>
+      <view class="seg seg-light" style="width:{{ sleepRatio.light }}%"></view>
+      <view class="seg seg-rem" style="width:{{ sleepRatio.rem }}%"></view>
+      <view class="seg seg-awake" style="width:{{ sleepRatio.awake }}%"></view>
+    </view>
+    <view class="sleep-legend">
+      <view class="lg"><view class="dot seg-deep"></view>深睡 {{ report.sleep.deepMin }}m</view>
+      <view class="lg"><view class="dot seg-light"></view>浅睡 {{ report.sleep.lightMin }}m</view>
+      <view class="lg"><view class="dot seg-rem"></view>REM {{ report.sleep.remMin }}m</view>
+      <view class="lg"><view class="dot seg-awake"></view>清醒 {{ report.sleep.awakeMin }}m</view>
+    </view>
+  </view>
+
+  <!-- 体动 -->
+  <view class="card">
+    <view class="card-section-title">体动</view>
+    <view class="hr-row">
+      <view class="hr-stat">
+        <view class="hr-stat-v">{{ report.motion.steps }}</view>
+        <view class="hr-stat-l">步数</view>
+      </view>
+      <view class="hr-stat">
+        <view class="hr-stat-v">{{ report.motion.activeMin }}m</view>
+        <view class="hr-stat-l">活跃时长</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 解读 -->
+  <view class="card">
+    <view class="card-section-title">健康参考解读</view>
+    <view class="interpretation">{{ report.interpretation }}</view>
+  </view>
+
+  <!-- 操作 -->
+  <view class="ops">
+    <button class="btn-primary" bindtap="onPdfDownload">下载 PDF</button>
+    <button class="btn-ghost share-btn" bindtap="onShareTap" open-type="share">分享</button>
+  </view>
+
+  <!-- 免责声明 — 固定 -->
+  <view class="disclaimer">{{ report.disclaimer }}</view>
+</view>

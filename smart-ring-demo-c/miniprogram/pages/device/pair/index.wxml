@@ -1,0 +1,22 @@
+<view class="page pair-page">
+  <view class="ring-anim {{ phase === 'done' ? 'success' : '' }}">💍</view>
+  <view class="device-name">{{ deviceName }}</view>
+
+  <block wx:if="{{ !failed }}">
+    <view class="progress-bar">
+      <view class="progress-inner" style="width:{{ percent }}%"></view>
+    </view>
+    <view class="phase-label">{{ phaseLabel }}</view>
+  </block>
+
+  <block wx:else>
+    <view class="fail-icon">⚠</view>
+    <view class="fail-msg">{{ failMsg }}</view>
+    <view class="fail-code">错误码 {{ failCode }}</view>
+    <view class="fail-actions">
+      <button class="btn-primary" bindtap="retry">重试</button>
+      <button class="btn-ghost" bindtap="back" style="margin-top:16rpx">返回</button>
+      <view wx:if="{{ failCode === 23001 }}" class="link revoke-link" bindtap="toPrivacy">前往隐私设置重新授权</view>
+    </view>
+  </block>
+</view>

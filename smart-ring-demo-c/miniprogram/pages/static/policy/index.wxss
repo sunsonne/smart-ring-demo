@@ -1,0 +1,2 @@
+.policy-title { font-size: 36rpx; font-weight: 600; margin-bottom: 24rpx; }
+.policy-body { font-size: 26rpx; color: #1f2937; line-height: 1.8; white-space: pre-wrap; }

@@ -1,0 +1,12 @@
+.launch {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #f5f7fa 0%, #ffffff 100%);
+}
+.logo { font-size: 120rpx; }
+.title { font-size: 48rpx; font-weight: 600; margin-top: 24rpx; color: #1f2937; }
+.subtitle { font-size: 28rpx; color: #6b7280; margin-top: 12rpx; }
+.hint { font-size: 24rpx; color: #909399; margin-top: 64rpx; }

@@ -1,0 +1,22 @@
+.login-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  padding: 80rpx 48rpx 64rpx;
+}
+.brand { text-align: center; margin-top: 80rpx; }
+.logo { font-size: 160rpx; }
+.brand-name { font-size: 48rpx; font-weight: 600; margin-top: 24rpx; }
+.brand-slogan { font-size: 28rpx; color: #6b7280; margin-top: 8rpx; }
+
+.actions { padding: 24rpx 0; }
+.skip-text {
+  text-align: center;
+  font-size: 24rpx;
+  color: #909399;
+  margin-top: 24rpx;
+}
+
+.footer { text-align: center; font-size: 22rpx; color: #909399; }
+.fast-mode-tip { margin-top: 12rpx; color: #00a870; font-size: 22rpx; }

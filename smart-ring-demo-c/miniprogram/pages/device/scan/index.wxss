@@ -1,0 +1,26 @@
+.scan-header { text-align: center; padding: 48rpx 0 32rpx; }
+.scan-icon {
+  font-size: 80rpx;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.7; }
+}
+.scan-text { font-size: 28rpx; color: #6b7280; margin-top: 16rpx; }
+
+.device-list { padding: 0 8rpx; }
+.device-item {
+  display: flex; align-items: center;
+  background: #fff; border-radius: 16rpx;
+  padding: 24rpx; margin-bottom: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.03);
+}
+.dev-icon { font-size: 60rpx; margin-right: 24rpx; }
+.dev-meta { flex: 1; }
+.dev-name { font-size: 30rpx; font-weight: 500; }
+.dev-detail { font-size: 22rpx; color: #909399; margin-top: 6rpx; }
+.dev-arrow { font-size: 48rpx; color: #c5c7cb; }
+
+.empty { text-align: center; padding: 64rpx 24rpx; }
+.empty-text { color: #6b7280; margin-bottom: 32rpx; }

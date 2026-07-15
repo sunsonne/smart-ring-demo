@@ -1,0 +1,36 @@
+<view class="page" wx:if="{{ status.bound }}">
+  <view class="card">
+    <view class="ring-row">
+      <view class="ring-big">💍</view>
+      <view class="ring-meta">
+        <view class="ring-title">{{ status.deviceSnMasked }}</view>
+        <view class="status {{ status.connected ? 'success' : 'warn' }}">{{ statusText }}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="info-row">
+      <view class="info-label">电量</view>
+      <view class="info-value">{{ status.battery }}%</view>
+    </view>
+    <view class="info-row">
+      <view class="info-label">最近上报</view>
+      <view class="info-value">{{ lastReportRelative }}</view>
+    </view>
+    <view class="info-row">
+      <view class="info-label">累计上报点数</view>
+      <view class="info-value">{{ status.totalReportCount || 0 }}</view>
+    </view>
+    <view class="info-row">
+      <view class="info-label">固件版本</view>
+      <view class="info-value tip">{{ status.firmwareVersion }} <text class="tag">待硬件确认</text></view>
+    </view>
+  </view>
+
+  <button class="btn-danger unbind" loading="{{ unbinding }}" bindtap="onUnbind">解绑设备</button>
+</view>
+
+<view class="page" wx:else>
+  <view class="card tip" style="text-align:center;padding:64rpx 0">尚未绑定戒指</view>
+</view>

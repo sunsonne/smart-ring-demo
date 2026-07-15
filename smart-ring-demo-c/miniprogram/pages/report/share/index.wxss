@@ -1,0 +1,11 @@
+.share-page { padding: 24rpx; }
+.loading { text-align: center; padding: 96rpx 0; color: #6b7280; }
+.share-canvas { width: 600rpx; height: 900rpx; position: absolute; left: -9999rpx; }
+.share-canvas.hidden { visibility: hidden; }
+.preview {
+  width: 100%;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.08);
+}
+.ops { display: flex; gap: 16rpx; margin-top: 32rpx; }
+.ops button { flex: 1; }

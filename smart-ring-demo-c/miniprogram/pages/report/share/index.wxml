@@ -1,0 +1,9 @@
+<view class="page share-page">
+  <view class="loading" wx:if="{{ loading }}">长图生成中...</view>
+  <canvas id="share-canvas" type="2d" class="share-canvas {{ loading ? 'hidden' : '' }}"></canvas>
+  <image wx:if="{{ imgPath }}" class="preview" src="{{ imgPath }}" mode="widthFix"></image>
+  <view class="ops" wx:if="{{ imgPath }}">
+    <button class="btn-primary" bindtap="onSaveImg">保存到相册</button>
+    <button class="btn-ghost" open-type="share">转发给朋友</button>
+  </view>
+</view>

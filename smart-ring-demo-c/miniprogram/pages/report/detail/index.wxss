@@ -1,0 +1,54 @@
+.abnormal-banner {
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 26rpx;
+  padding: 16rpx 24rpx;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.header-card .report-date { font-size: 24rpx; color: #909399; }
+.header-card .report-title { font-size: 36rpx; font-weight: 600; margin-top: 8rpx; }
+.header-card .report-algo { font-size: 22rpx; color: #c5c7cb; margin-top: 8rpx; }
+
+.card-section-title { font-size: 28rpx; color: #6b7280; font-weight: 500; }
+
+.hr-row { display: flex; margin-top: 24rpx; }
+.hr-stat { flex: 1; text-align: center; }
+.hr-stat-v { font-size: 40rpx; font-weight: 600; color: #0052d9; }
+.hr-stat-l { font-size: 22rpx; color: #6b7280; margin-top: 4rpx; }
+
+.hr-canvas { width: 100%; height: 240rpx; margin-top: 24rpx; }
+
+.sleep-bar {
+  display: flex; height: 24rpx;
+  border-radius: 12rpx; overflow: hidden;
+  margin-top: 24rpx; background: #f3f4f6;
+}
+.seg-deep { background: #1e40af; }
+.seg-light { background: #60a5fa; }
+.seg-rem { background: #a78bfa; }
+.seg-awake { background: #fde68a; }
+
+.sleep-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+.lg { display: flex; align-items: center; font-size: 22rpx; color: #6b7280; }
+.dot { width: 20rpx; height: 20rpx; border-radius: 50%; margin-right: 8rpx; }
+
+.interpretation {
+  font-size: 28rpx;
+  color: #1f2937;
+  line-height: 1.7;
+  margin-top: 24rpx;
+}
+
+.ops {
+  display: flex; gap: 16rpx;
+  margin-top: 32rpx;
+}
+.ops button { flex: 1; }
+.share-btn { margin: 0; }

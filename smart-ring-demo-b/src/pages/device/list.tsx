@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { deviceService } from '@/services/device/deviceService';
 import type { Device, DeviceStatus } from '@/services/types';
 import { Permission } from '@/components/Permission';
+import { fmtDateTime } from '@/utils/date';
 
 const STATUS_TAG: Record<DeviceStatus, { color: string; text: string }> = {
   in_stock: { color: 'blue', text: '已入库' },
@@ -19,7 +20,7 @@ const STATUS_TAG: Record<DeviceStatus, { color: string; text: string }> = {
 export default function DeviceListPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [filter, setFilter] = useState<{ status?: DeviceStatus | ''; sn?: string }>({});
+  const [filter, setFilter] = useState<{ status?: DeviceStatus | ''; sn?: string; ownerName?: string }>({});
   const [importOpen, setImportOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [file, setFile] = useState<File | null>(null);
@@ -27,7 +28,13 @@ export default function DeviceListPage() {
   const { data } = useQuery({
     queryKey: ['device', 'list', filter],
     queryFn: () =>
-      deviceService.list({ page: 1, pageSize: 50, status: filter.status, sn: filter.sn }),
+      deviceService.list({
+        page: 1,
+        pageSize: 50,
+        status: filter.status,
+        sn: filter.sn,
+        ownerName: filter.ownerName,
+      }),
   });
 
   const importMutation = useMutation({
@@ -51,6 +58,12 @@ export default function DeviceListPage() {
             placeholder="搜索 SN"
             style={{ width: 200 }}
             onSearch={(v) => setFilter((f) => ({ ...f, sn: v }))}
+            allowClear
+          />
+          <Input.Search
+            placeholder="账号名称"
+            style={{ width: 200 }}
+            onSearch={(v) => setFilter((f) => ({ ...f, ownerName: v }))}
             allowClear
           />
           <Select<DeviceStatus | ''>
@@ -88,9 +101,8 @@ export default function DeviceListPage() {
               return <Tag color={t.color}>{t.text}</Tag>;
             },
           },
-          { title: '入库时间', dataIndex: 'importedAt' },
-          { title: '出售时间', dataIndex: 'soldAt' },
-          { title: '激活用户', dataIndex: 'ownerUserIdMasked' },
+          { title: '入库时间', dataIndex: 'importedAt', render: (v: string) => fmtDateTime(v) },
+          { title: '出售时间', dataIndex: 'soldAt', render: (v: string | null) => fmtDateTime(v) },
           { title: '归属子账号', dataIndex: 'ownerSubaccountName' },
         ]}
       />
@@ -143,7 +155,7 @@ export default function DeviceListPage() {
               </p>
               <p>点击或拖拽 CSV 到此处</p>
               <p style={{ fontSize: 12, color: '#8c8c8c' }}>
-                Demo 不解析文件内容,任意 csv 文件通过
+                支持 .csv 文件,单次上传上限 10,000 行
               </p>
             </Upload.Dragger>
             <div style={{ marginTop: 16 }}>

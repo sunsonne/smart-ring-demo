@@ -1,71 +1,71 @@
-// 审计日志检索 — 超管视图
-import { Button, Card, Input, Space, Table, Tag, Tooltip } from 'antd';
+// 审计日志检索
+import { Card, DatePicker, Input, Select, Space, Table, Tag, Tooltip } from 'antd';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import type { Dayjs } from 'dayjs';
 import { auditService } from '@/services/misc/miscService';
-import { JsonDiff } from '@/components/JsonDiff';
+import { fmtDateTime } from '@/utils/date';
 import type { AuditLog } from '@/services/types';
 
+// 与 mocks/data/auditLogs.ts 的 AUDIT_ACTIONS 对齐
+const ACTION_OPTIONS = [
+  '设备入库',
+  '设备激活',
+  '用户数据下载',
+  '用户健康报告下载',
+  '设备删除',
+];
+
 export default function AuditPage() {
-  const [sp] = useSearchParams();
-  const initialAction = sp.get('action') ?? '';
-  const [filter, setFilter] = useState<{ traceId?: string; action?: string; userId?: string }>({
-    action: initialAction,
-  });
-  const [traceInput, setTraceInput] = useState('');
+  const [filter, setFilter] = useState<{
+    userName?: string;
+    action?: string;
+    startTime?: string;
+    endTime?: string;
+  }>({});
 
   const { data } = useQuery({
     queryKey: ['audit', filter],
     queryFn: () => auditService.search({ page: 1, pageSize: 50, ...filter }),
   });
 
+  const onRangeChange = (v: [Dayjs | null, Dayjs | null] | null) => {
+    setFilter((f) => ({
+      ...f,
+      startTime: v?.[0]?.startOf('day').toISOString(),
+      endTime: v?.[1]?.endOf('day').toISOString(),
+    }));
+  };
+
   return (
-    <Card title="操作日志(超管视图)">
+    <Card title="操作日志">
       <Space style={{ marginBottom: 16 }} wrap>
-        <Input.Search
-          placeholder="traceId(试试 demo-trace-001)"
-          style={{ width: 280 }}
-          value={traceInput}
-          onChange={(e) => setTraceInput(e.target.value)}
-          onSearch={(v) => setFilter((f) => ({ ...f, traceId: v || undefined }))}
-          allowClear
-          enterButton="按 traceId 串联"
-        />
         <Input
-          placeholder="操作类型(模糊)"
+          placeholder="操作人"
           style={{ width: 200 }}
           allowClear
-          onChange={(e) => setFilter((f) => ({ ...f, action: e.target.value || undefined }))}
+          onChange={(e) => setFilter((f) => ({ ...f, userName: e.target.value || undefined }))}
         />
-        <Button
-          onClick={() => {
-            setTraceInput('demo-trace-001');
-            setFilter({ traceId: 'demo-trace-001' });
-          }}
-        >
-          一键演示串联
-        </Button>
+        <DatePicker.RangePicker
+          placeholder={['开始日期', '结束日期']}
+          onChange={(v) => onRangeChange(v as [Dayjs | null, Dayjs | null] | null)}
+        />
+        <Select
+          placeholder="操作类型"
+          style={{ width: 200 }}
+          allowClear
+          options={ACTION_OPTIONS.map((a) => ({ label: a, value: a }))}
+          onChange={(v) => setFilter((f) => ({ ...f, action: v || undefined }))}
+        />
       </Space>
       <Table<AuditLog>
         rowKey="id"
         dataSource={data?.list ?? []}
         pagination={{ pageSize: 20 }}
-        expandable={{
-          expandedRowRender: (r) => <JsonDiff before={r.before} after={r.after} />,
-        }}
         columns={[
-          { title: '时间', dataIndex: 'timestamp', width: 200 },
-          {
-            title: 'traceId',
-            dataIndex: 'traceId',
-            render: (t) =>
-              t === 'demo-trace-001' ? <Tag color="purple">{t}</Tag> : <code>{t}</code>,
-          },
-          { title: '来源', dataIndex: 'source' },
+          { title: '时间', dataIndex: 'timestamp', width: 180, render: (v: string) => fmtDateTime(v) },
           { title: '操作人', dataIndex: 'userName' },
-          { title: '操作', dataIndex: 'action' },
-          { title: '资源', dataIndex: 'resourceId' },
+          { title: '操作类型', dataIndex: 'action' },
           { title: 'IP', dataIndex: 'ip' },
           {
             title: '结果',

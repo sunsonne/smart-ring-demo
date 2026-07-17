@@ -5,6 +5,7 @@ import { tasks } from '../data/tasks';
 import { notices } from '../data/orgs';
 import { devices } from '../data/devices';
 import { customers } from '../data/customers';
+import { reports } from '../data/reports';
 import type { Dashboard } from '@/services/types';
 
 export const auditHandlers = [
@@ -13,14 +14,16 @@ export const auditHandlers = [
     const body = (await request.json()) as {
       page?: number;
       pageSize?: number;
-      traceId?: string;
-      userId?: string;
+      userName?: string;
       action?: string;
+      startTime?: string;
+      endTime?: string;
     };
     let list = [...auditLogs];
-    if (body.traceId) list = list.filter((l) => l.traceId === body.traceId);
-    if (body.userId) list = list.filter((l) => l.userId === body.userId);
-    if (body.action) list = list.filter((l) => l.action.includes(body.action!));
+    if (body.userName) list = list.filter((l) => l.userName.includes(body.userName!));
+    if (body.action) list = list.filter((l) => l.action === body.action);
+    if (body.startTime) list = list.filter((l) => l.timestamp >= body.startTime!);
+    if (body.endTime) list = list.filter((l) => l.timestamp <= body.endTime!);
     const page = body.page ?? 1;
     const pageSize = body.pageSize ?? 20;
     return ok(paginate(list, page, pageSize), '/api/b/audit/search');
@@ -55,24 +58,61 @@ export const noticeHandlers = [
 export const dashboardHandlers = [
   http.get('/api/b/dashboard', async () => {
     await applyDelay();
-    const onSale = devices.filter((d) => d.status === 'sold' || d.status === 'active').length;
-    const activated = devices.filter((d) => d.status === 'active').length;
-    const total = onSale + 1; // 防 0
-    const trend7d = Array.from({ length: 7 }, (_, i) => {
+    const activeDeviceCount = devices.filter((d) => d.status === 'active').length;
+    // 近 7 天日期序列(锚点 2026-06-25,与 mock 数据整体时间一致)
+    const days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date('2026-06-25');
       d.setUTCDate(d.getUTCDate() - (6 - i));
+      return d.toISOString().slice(0, 10);
+    });
+    // 用户总量:累计增长曲线(单调递增)
+    const totalUsers7d = days.map((date, i) => ({
+      date,
+      count: 1200 + i * 60 + Math.floor(Math.sin(i * 0.9) * 30),
+    }));
+    // 激活用户量:每日新增激活(有波动)
+    const activated7d = days.map((date, i) => ({
+      date,
+      count: 40 + Math.floor(Math.cos(i * 1.3) * 15) + (i % 2 === 0 ? 10 : 0),
+    }));
+    // 健康预警明细:所有 no_data_24h + consent_revoked 客户 —— 最近报告(若有)
+    const warned = customers.filter(
+      (c) => c.reportStatus === 'no_data_24h' || c.reportStatus === 'consent_revoked',
+    );
+    const warnings = warned.map((c) => {
+      const rpt = reports.find((r) => r.customerId === c.id) ?? null;
       return {
-        date: d.toISOString().slice(0, 10),
-        count: 800 + Math.floor(Math.sin(i) * 200) + i * 50,
+        customerId: c.id,
+        lastReportAt: c.lastReportAt,
+        reportId: rpt?.id ?? null,
       };
     });
+    // 健康度分布(基于 customers 的 reportStatus 粗略映射)
+    const normal = customers.filter((c) => c.reportStatus === 'normal').length;
+    const alertN = warned.length;
+    const improve = Math.max(0, customers.length - normal - alertN);
+    const healthDistribution = [
+      { name: '健康', value: normal },
+      { name: '改善提示', value: improve },
+      { name: '健康告警', value: alertN },
+    ];
+    // 主要健康问题分类(mock 分布)
+    const healthIssues = [
+      { name: '睡眠不足', value: 32 },
+      { name: '心率异常', value: 21 },
+      { name: '血氧偏低', value: 14 },
+      { name: '久坐少动', value: 18 },
+      { name: '体温异常', value: 8 },
+    ];
     const data: Dashboard = {
-      deviceOnSale: onSale,
-      activationRate: Math.round((activated / total) * 100) / 100,
-      activeUsers7d: customers.filter((c) => c.reportStatus === 'normal').length,
-      trend7d,
-      todoCount: 2,
-      notices: notices.slice(0, 3),
+      activeDeviceCount,
+      activeUsers7d: normal,
+      warningCount: alertN,
+      totalUsers7d,
+      activated7d,
+      healthDistribution,
+      healthIssues,
+      warnings,
     };
     return ok(data, '/api/b/dashboard');
   }),

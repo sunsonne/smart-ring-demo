@@ -20,10 +20,10 @@ export default function ReportDetailPage() {
     <Card
       title={
         <span>
-          <a onClick={() => navigate(-1)}>← 返回</a>
+          <a onClick={() => navigate(`/b/customer/${data.customerId}`)}>← 返回用户</a>
           <span style={{ marginLeft: 12 }}>{data.title}</span>
           <Tag color="blue" style={{ marginLeft: 12 }}>
-            本机构售出戒指 SN:{data.deviceSn}
+            设备 SN:{data.deviceSn}
           </Tag>
         </span>
       }
@@ -39,8 +39,7 @@ export default function ReportDetailPage() {
       }
     >
       <Descriptions size="small" column={3}>
-        <Descriptions.Item label="客户 ID">{data.customerId}</Descriptions.Item>
-        <Descriptions.Item label="算法版本">{data.algoVersion}</Descriptions.Item>
+        <Descriptions.Item label="用户 ID">{data.customerId}</Descriptions.Item>
         <Descriptions.Item label="数据完整度">
           {data.dataCompleteness.actual}/{data.dataCompleteness.expected} (
           {Math.round((data.dataCompleteness.actual / data.dataCompleteness.expected) * 1000) /

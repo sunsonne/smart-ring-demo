@@ -1,7 +1,8 @@
-// 任务中心 — 轮询 + 进度条
+// 数据中心 —— 任务轮询 + 进度条
 import { Button, Card, Progress, Table, Tag } from 'antd';
 import { useQuery } from '@tanstack/react-query';
 import { taskService } from '@/services/misc/miscService';
+import { fmtDateTime } from '@/utils/date';
 import type { Task, TaskStatus } from '@/services/types';
 
 const STATUS_TAG: Record<TaskStatus, { color: string; text: string }> = {
@@ -14,7 +15,7 @@ const STATUS_TAG: Record<TaskStatus, { color: string; text: string }> = {
 
 const TYPE_LABEL: Record<string, string> = {
   device_import: '设备入库',
-  data_export: '数据导出',
+  data_export: '数据下载',
   scrap_review: '报损审批',
 };
 
@@ -26,7 +27,7 @@ export default function TaskCenterPage() {
   });
 
   return (
-    <Card title="任务中心">
+    <Card title="数据中心">
       <Table<Task>
         rowKey="id"
         dataSource={data?.list ?? []}
@@ -55,8 +56,8 @@ export default function TaskCenterPage() {
               />
             ),
           },
-          { title: '提交时间', dataIndex: 'submittedAt' },
-          { title: '完成时间', dataIndex: 'completedAt' },
+          { title: '提交时间', dataIndex: 'submittedAt', render: (v: string) => fmtDateTime(v) },
+          { title: '完成时间', dataIndex: 'completedAt', render: (v: string | null) => fmtDateTime(v) },
           {
             title: '操作',
             render: (_, r) =>

@@ -1,9 +1,10 @@
-// 客户列表 — 多维筛选 + 行点击进详情
+// 用户列表 —— 多维筛选 + 行点击进详情(去手机号)
 import { Input, Select, Space, Table, Tag } from 'antd';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { customerService } from '@/services/customer/customerService';
+import { fmtDateTime } from '@/utils/date';
 import type { Customer, CustomerReportStatus } from '@/services/types';
 
 const STATUS_TAG: Record<CustomerReportStatus, { color: string; text: string }> = {
@@ -15,7 +16,7 @@ const STATUS_TAG: Record<CustomerReportStatus, { color: string; text: string }> 
 
 export default function CustomerListPage() {
   const navigate = useNavigate();
-  const [filter, setFilter] = useState<{ sn?: string; phoneTail?: string; status?: string }>({});
+  const [filter, setFilter] = useState<{ sn?: string; userId?: string; status?: string }>({});
   const { data } = useQuery({
     queryKey: ['customer', 'list', filter],
     queryFn: () => customerService.list({ page: 1, pageSize: 50, ...filter }),
@@ -27,15 +28,15 @@ export default function CustomerListPage() {
         <Space wrap>
           <Input.Search
             placeholder="设备号"
-            style={{ width: 180 }}
+            style={{ width: 200 }}
             allowClear
             onSearch={(v) => setFilter((f) => ({ ...f, sn: v }))}
           />
           <Input.Search
-            placeholder="手机号尾号 4 位"
-            style={{ width: 180 }}
+            placeholder="用户 ID"
+            style={{ width: 200 }}
             allowClear
-            onSearch={(v) => setFilter((f) => ({ ...f, phoneTail: v }))}
+            onSearch={(v) => setFilter((f) => ({ ...f, userId: v }))}
           />
           <Select
             placeholder="上报状态"
@@ -56,7 +57,6 @@ export default function CustomerListPage() {
         })}
         columns={[
           { title: '用户 ID', dataIndex: 'id' },
-          { title: '手机号', dataIndex: 'phoneMasked' },
           {
             title: '性别',
             dataIndex: 'gender',
@@ -72,7 +72,11 @@ export default function CustomerListPage() {
               return <Tag color={t.color}>{t.text}</Tag>;
             },
           },
-          { title: '最近上报', dataIndex: 'lastReportAt' },
+          {
+            title: '最近上报',
+            dataIndex: 'lastReportAt',
+            render: (v: string | null) => fmtDateTime(v),
+          },
           { title: '归属', dataIndex: 'ownerSubaccountName' },
           {
             title: '标签',

@@ -8,6 +8,7 @@ export const deviceService = {
       status?: DeviceStatus | '';
       sn?: string;
       ownerSubaccountId?: string;
+      ownerName?: string;
     },
   ) =>
     request<PageResult<Device>>('/api/b/device/list', {

@@ -12,10 +12,13 @@ export const deviceHandlers = [
     const status = url.searchParams.get('status');
     const sn = url.searchParams.get('sn');
     const owner = url.searchParams.get('ownerSubaccountId');
+    const ownerName = url.searchParams.get('ownerName');
     let list = [...devices];
     if (status) list = list.filter((d) => d.status === status);
     if (sn) list = list.filter((d) => d.sn.includes(sn));
     if (owner) list = list.filter((d) => d.ownerSubaccountId === owner);
+    if (ownerName)
+      list = list.filter((d) => (d.ownerSubaccountName ?? '').includes(ownerName));
     const { page, pageSize } = pageParams(url);
     return ok(paginate(list, page, pageSize), '/api/b/device/list');
   }),

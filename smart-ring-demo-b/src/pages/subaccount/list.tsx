@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { subaccountService } from '@/services/subaccount/subaccountService';
 import { Permission } from '@/components/Permission';
+import { fmtDateTime } from '@/utils/date';
 import type { Role, Subaccount } from '@/services/types';
 import { ApiError } from '@/services/http/types';
 
@@ -55,7 +56,7 @@ export default function SubaccountListPage() {
   return (
     <div>
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between' }}>
-        <h2 style={{ margin: 0 }}>子账号管理</h2>
+        <h2 style={{ margin: 0 }}>账号管理</h2>
         <Permission code="subaccount:write">
           <Button type="primary" onClick={() => setInviteOpen(true)}>
             邀请子账号
@@ -70,7 +71,6 @@ export default function SubaccountListPage() {
         columns={[
           { title: '姓名', dataIndex: 'name' },
           { title: '邮箱', dataIndex: 'email' },
-          { title: '手机', dataIndex: 'phoneMasked' },
           { title: '角色', dataIndex: 'role', render: (r: Role) => ROLE_LABEL[r] },
           {
             title: '状态',
@@ -81,7 +81,7 @@ export default function SubaccountListPage() {
             },
           },
           { title: '名下客户数', dataIndex: 'customerCount' },
-          { title: '最近登录', dataIndex: 'lastLoginAt' },
+          { title: '最近登录', dataIndex: 'lastLoginAt', render: (v: string) => fmtDateTime(v) },
           {
             title: '操作',
             render: (_, r) => (
@@ -117,18 +117,13 @@ export default function SubaccountListPage() {
         {!inviteUrl ? (
           <Form
             layout="vertical"
-            onFinish={(v: { name: string; email: string; phone: string; role: Role }) =>
-              invite.mutate(v)
-            }
+            onFinish={(v: { name: string; email: string; role: Role }) => invite.mutate(v)}
           >
             <Form.Item label="姓名" name="name" rules={[{ required: true }]}>
               <Input placeholder="王小明" />
             </Form.Item>
             <Form.Item label="邮箱" name="email" rules={[{ required: true, type: 'email' }]}>
-              <Input placeholder="wang@demo.com" />
-            </Form.Item>
-            <Form.Item label="手机号" name="phone" rules={[{ required: true }]}>
-              <Input placeholder="13800001234" />
+              <Input placeholder="wang@example.com" />
             </Form.Item>
             <Form.Item label="角色" name="role" initialValue="admin" rules={[{ required: true }]}>
               <Select

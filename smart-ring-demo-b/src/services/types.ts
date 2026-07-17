@@ -178,11 +178,19 @@ export interface Notice {
   read: boolean;
 }
 
+export interface HealthAlertItem {
+  customerId: string;
+  lastReportAt: string | null;
+  reportId: string | null;
+}
+
 export interface Dashboard {
-  deviceOnSale: number;
-  activationRate: number;
+  activeDeviceCount: number; // 激活设备数
   activeUsers7d: number;
-  trend7d: { date: string; count: number }[];
-  todoCount: number;
-  notices: Notice[];
+  warningCount: number; // 健康预警用户人数
+  totalUsers7d: { date: string; count: number }[]; // 近 7 天累计用户总量
+  activated7d: { date: string; count: number }[]; // 近 7 天每日激活用户数
+  healthDistribution: { name: string; value: number }[]; // 健康 / 改善提示 / 健康告警
+  healthIssues: { name: string; value: number }[]; // 主要健康问题分类占比
+  warnings: HealthAlertItem[]; // 健康预警明细
 }

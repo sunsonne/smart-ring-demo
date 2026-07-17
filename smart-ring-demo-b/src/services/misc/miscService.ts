@@ -5,11 +5,10 @@ import type { AuditLog, Dashboard, Notice, Task } from '../types';
 export const auditService = {
   search: (
     body: PageQuery & {
-      traceId?: string;
-      userId?: string;
+      userName?: string;
       action?: string;
-      start?: string;
-      end?: string;
+      startTime?: string;
+      endTime?: string;
     },
   ) =>
     request<PageResult<AuditLog>>('/api/b/audit/search', { method: 'POST', body }),

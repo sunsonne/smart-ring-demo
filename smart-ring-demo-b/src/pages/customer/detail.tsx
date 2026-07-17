@@ -1,4 +1,4 @@
-// 客户详情 — 4 Tab
+// 用户详情 —— 3 Tab(概览 / 健康数据 / 健康报告)
 import {
   Alert,
   Button,
@@ -17,7 +17,7 @@ import {
   Tag,
   message,
 } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import ReactECharts from 'echarts-for-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -26,9 +26,9 @@ import { customerService } from '@/services/customer/customerService';
 import { dataService, reportService } from '@/services/data/dataService';
 import { subaccountService } from '@/services/subaccount/subaccountService';
 import type { Metric, ReportSummary } from '@/services/types';
-import { SensitiveValue } from '@/components/SensitiveValue';
 import { Permission } from '@/components/Permission';
 import { ApiError } from '@/services/http/types';
+import { fmtDate } from '@/utils/date';
 
 const METRIC_LABEL: Record<Metric, string> = {
   heart_rate: '心率',
@@ -48,29 +48,8 @@ export default function CustomerDetailPage() {
     enabled: !!id,
   });
 
-  const [unmaskOpen, setUnmaskOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
-  const [unmasked, setUnmasked] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(0);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (!unmasked) return;
-    setCountdown(60);
-    const tick = window.setInterval(() => {
-      setCountdown((c) => {
-        if (c <= 1) {
-          window.clearInterval(tick);
-          setUnmasked(null);
-          return 0;
-        }
-        return c - 1;
-      });
-    }, 1000);
-    timerRef.current = tick;
-    return () => window.clearInterval(tick);
-  }, [unmasked]);
 
   // 健康数据 Tab
   const [metric, setMetric] = useState<Metric>('heart_rate');
@@ -87,7 +66,7 @@ export default function CustomerDetailPage() {
     enabled: !!id,
   });
 
-  // 报告 Tab
+  // 健康报告 Tab
   const { data: reports } = useQuery({
     queryKey: ['report', 'list', id],
     queryFn: () => reportService.list({ page: 1, pageSize: 50, customerId: id }),
@@ -97,16 +76,6 @@ export default function CustomerDetailPage() {
   const { data: subs } = useQuery({
     queryKey: ['subaccount', 'list'],
     queryFn: () => subaccountService.list({ page: 1, pageSize: 50 }),
-  });
-
-  const unmaskMutation = useMutation({
-    mutationFn: (v: { password: string; reason: string }) => customerService.unmaskPhone(id, v),
-    onSuccess: (r) => {
-      setUnmasked(r.phone);
-      setUnmaskOpen(false);
-      message.success('已显示明文,60s 后自动恢复脱敏');
-    },
-    onError: (e) => message.error(e instanceof ApiError ? e.message : '操作失败'),
   });
 
   const transferMutation = useMutation({
@@ -128,7 +97,7 @@ export default function CustomerDetailPage() {
         end: range[1].toISOString(),
       }),
     onSuccess: (r) => {
-      message.success(`异步导出已提交:${r.taskId}`);
+      message.success(`下载任务已提交:${r.taskId}`);
       setExportOpen(false);
       navigate('/b/task');
     },
@@ -180,7 +149,7 @@ export default function CustomerDetailPage() {
         />
         <span style={{ color: '#fa541c', fontSize: 12 }}>单次查询时间窗 ≤ 31 天</span>
         <Permission code="data:export">
-          <Button onClick={() => setExportOpen(true)}>长时段?走异步导出</Button>
+          <Button onClick={() => setExportOpen(true)}>下载</Button>
         </Permission>
       </Space>
       {isFetching ? (
@@ -197,7 +166,7 @@ export default function CustomerDetailPage() {
         title={
           <Space>
             <a onClick={() => navigate('/b/customer')}>← 返回列表</a>
-            <span>客户 {detail.id}</span>
+            <span>用户 {detail.id}</span>
             <Tag color="blue">{detail.deviceSn}</Tag>
           </Space>
         }
@@ -218,14 +187,6 @@ export default function CustomerDetailPage() {
                 <Descriptions column={2} bordered size="small">
                   <Descriptions.Item label="用户 ID">{detail.id}</Descriptions.Item>
                   <Descriptions.Item label="设备 SN">{detail.deviceSn}</Descriptions.Item>
-                  <Descriptions.Item label="手机号">
-                    <SensitiveValue
-                      value={detail.phoneMasked}
-                      unmasked={unmasked}
-                      countdown={unmasked ? countdown : undefined}
-                      onUnmask={() => setUnmaskOpen(true)}
-                    />
-                  </Descriptions.Item>
                   <Descriptions.Item label="性别 / 年龄">
                     {detail.gender === 'female' ? '女' : detail.gender === 'male' ? '男' : '-'} /{' '}
                     {detail.age ?? '-'}
@@ -247,16 +208,15 @@ export default function CustomerDetailPage() {
             { key: 'data', label: '健康数据', children: dataTabContent },
             {
               key: 'report',
-              label: '报告',
+              label: '健康报告',
               children: (
                 <Table<ReportSummary>
                   rowKey="id"
                   dataSource={reports?.list ?? []}
                   pagination={false}
                   columns={[
-                    { title: '日期', dataIndex: 'date' },
+                    { title: '日期', dataIndex: 'date', render: (v: string) => fmtDate(v) },
                     { title: '标题', dataIndex: 'title' },
-                    { title: '算法版本', dataIndex: 'algoVersion' },
                     {
                       title: '状态',
                       dataIndex: 'status',
@@ -278,36 +238,7 @@ export default function CustomerDetailPage() {
         />
       </Card>
 
-      <Modal
-        title="显示完整手机号 — 需二次授权"
-        open={unmaskOpen}
-        onCancel={() => setUnmaskOpen(false)}
-        footer={null}
-      >
-        <Alert
-          type="warning"
-          showIcon
-          message="此操作将记录到审计日志,含 traceId 与理由"
-          style={{ marginBottom: 16 }}
-        />
-        <Form layout="vertical" onFinish={(v) => unmaskMutation.mutate(v)}>
-          <Form.Item label="当前账号密码" name="password" rules={[{ required: true }]}>
-            <Input.Password placeholder="demo 任意密码通过" />
-          </Form.Item>
-          <Form.Item
-            label="理由(≤200 字)"
-            name="reason"
-            rules={[{ required: true, max: 200 }]}
-          >
-            <Input.TextArea rows={3} placeholder="客户主动来电咨询,需回拨确认设备绑定" />
-          </Form.Item>
-          <Button type="primary" htmlType="submit" block loading={unmaskMutation.isPending}>
-            确认显示明文(60s 后自动恢复)
-          </Button>
-        </Form>
-      </Modal>
-
-      <Modal title="转移客户" open={transferOpen} onCancel={() => setTransferOpen(false)} footer={null}>
+      <Modal title="转移用户" open={transferOpen} onCancel={() => setTransferOpen(false)} footer={null}>
         <Form layout="vertical" onFinish={(v) => transferMutation.mutate(v)}>
           <Form.Item label="目标子账号" name="toUserId" rules={[{ required: true }]}>
             <Select
@@ -327,14 +258,14 @@ export default function CustomerDetailPage() {
       </Modal>
 
       <Modal
-        title="异步导出"
+        title="下载数据"
         open={exportOpen}
         onCancel={() => setExportOpen(false)}
         onOk={() => exportMutation.mutate()}
         confirmLoading={exportMutation.isPending}
       >
         <p>
-          将导出该客户近 60 天全部 5 个指标的原始数据 + 报告。任务完成后将通过站内信通知,
+          将下载该用户近 60 天全部 5 个指标的原始数据 + 报告。任务完成后将通过站内通知,
           下载链接 7 天内有效。
         </p>
       </Modal>

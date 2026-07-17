@@ -1,11 +1,11 @@
-// 主布局 — 仅登录后使用,集成左侧菜单 + 顶部用户区
-import { ReactNode, useState } from 'react';
+// 主布局 —— 登录后使用,左侧支持一级 + 分组子菜单
+import { ReactNode, useMemo, useState } from 'react';
 import { Avatar, Badge, Button, Dropdown, Layout, Menu, message } from 'antd';
 import * as Icons from '@ant-design/icons';
 import { LogoutOutlined, BellOutlined } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
-import { MENU } from '@/config/menu';
+import { MENU, MenuItemDef } from '@/config/menu';
 import { hasPerm } from '@/stores/permissionStore';
 
 const { Header, Sider, Content } = Layout;
@@ -23,15 +23,40 @@ export function ProLayoutShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const visible = MENU.filter((m) => hasPerm(m.perm));
-  const items = visible.map((m) => ({
-    key: m.path,
-    icon: <IconByName name={m.icon} />,
-    label: <Link to={m.path}>{m.label}</Link>,
-  }));
+  // 递归构建 antd Menu items(支持一层子菜单)
+  type Item = { key: string; icon: React.ReactNode; label: React.ReactNode; children?: Item[] };
+  const buildItems = (nodes: MenuItemDef[]): Item[] =>
+    nodes
+      .filter((m) => hasPerm(m.perm))
+      .map((m) => {
+        if (m.children && m.children.length) {
+          const kids = buildItems(m.children);
+          return { key: m.path, icon: <IconByName name={m.icon} />, label: m.label, children: kids };
+        }
+        return { key: m.path, icon: <IconByName name={m.icon} />, label: <Link to={m.path}>{m.label}</Link> };
+      })
+      .filter((it) => !it.children || it.children.length > 0);
+  const items = buildItems(MENU);
 
-  const selectedKey =
-    visible.find((m) => location.pathname.startsWith(m.path))?.path ?? '/b/workbench';
+  // 命中当前路由(子菜单也算);报告详情属于用户管理下
+  const flatPaths = useMemo(() => {
+    const out: { path: string; parent?: string }[] = [];
+    for (const m of MENU) {
+      if (m.children) {
+        for (const c of m.children) out.push({ path: c.path, parent: m.path });
+      } else {
+        out.push({ path: m.path });
+      }
+    }
+    return out;
+  }, []);
+  const path = location.pathname;
+  const isReportDetail = path.startsWith('/b/report');
+  const isCustomerAny = path.startsWith('/b/customer') || isReportDetail;
+  const selectedKey = isCustomerAny
+    ? '/b/customer'
+    : flatPaths.find((f) => path.startsWith(f.path))?.path ?? '/b/workbench';
+  const parentKey = flatPaths.find((f) => f.path === selectedKey)?.parent;
 
   const onLogout = async () => {
     await auth.logout();
@@ -53,9 +78,15 @@ export function ProLayoutShell({ children }: { children: ReactNode }) {
             fontSize: 14,
           }}
         >
-          {collapsed ? '智戒' : '智戒健康 · 机构平台'}
+          {collapsed ? '精卫' : '精卫中心 · 健康管理平台'}
         </div>
-        <Menu theme="dark" mode="inline" selectedKeys={[selectedKey]} items={items} />
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[selectedKey]}
+          defaultOpenKeys={parentKey ? [parentKey] : []}
+          items={items}
+        />
       </Sider>
       <Layout>
         <Header
@@ -68,9 +99,7 @@ export function ProLayoutShell({ children }: { children: ReactNode }) {
             borderBottom: '1px solid #f0f0f0',
           }}
         >
-          <div style={{ color: '#262626', fontWeight: 500 }}>
-            {auth.user?.orgName} <span style={{ color: '#bfbfbf', marginLeft: 8 }}>Demo</span>
-          </div>
+          <div style={{ color: '#262626', fontWeight: 500 }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <Link to="/b/notice">
               <Badge count={3} size="small">

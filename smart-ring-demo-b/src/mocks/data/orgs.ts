@@ -5,15 +5,15 @@
 import type { CurrentUser, Notice, Subaccount } from '@/services/types';
 
 export const ORG_ID = 'org_demo_001';
-export const ORG_NAME = '智戒健康(广州)有限公司';
+export const ORG_NAME = '精卫中心';
 
 // 5 个子账号(1 超管 + 2 管理员 + 2 查询员,其中 1 个查询员已停用)
 export const subaccounts: Subaccount[] = [
   {
     id: 'u_001',
-    name: 'Alice(超管)',
-    email: 'alice@demo.com',
-    phoneMasked: '138****0001',
+    name: 'Alice',
+    email: 'alice@example.com',
+    phoneMasked: '',
     role: 'superadmin',
     status: 'active',
     customerCount: 30,
@@ -22,9 +22,9 @@ export const subaccounts: Subaccount[] = [
   },
   {
     id: 'u_002',
-    name: 'Bob(管理员)',
-    email: 'bob@demo.com',
-    phoneMasked: '138****0002',
+    name: 'Bob',
+    email: 'bob@example.com',
+    phoneMasked: '',
     role: 'admin',
     status: 'active',
     customerCount: 15,
@@ -33,9 +33,9 @@ export const subaccounts: Subaccount[] = [
   },
   {
     id: 'u_003',
-    name: 'Carol(管理员)',
-    email: 'carol@demo.com',
-    phoneMasked: '138****0003',
+    name: 'Carol',
+    email: 'carol@example.com',
+    phoneMasked: '',
     role: 'admin',
     status: 'active',
     customerCount: 8,
@@ -44,9 +44,9 @@ export const subaccounts: Subaccount[] = [
   },
   {
     id: 'u_004',
-    name: 'David(查询员)',
-    email: 'david@demo.com',
-    phoneMasked: '138****0004',
+    name: 'David',
+    email: 'david@example.com',
+    phoneMasked: '',
     role: 'viewer',
     status: 'active',
     customerCount: 5,
@@ -55,9 +55,9 @@ export const subaccounts: Subaccount[] = [
   },
   {
     id: 'u_005',
-    name: 'Eva(查询员,已停用)',
-    email: 'eva@demo.com',
-    phoneMasked: '138****0005',
+    name: 'Eva',
+    email: 'eva@example.com',
+    phoneMasked: '',
     role: 'viewer',
     status: 'disabled',
     customerCount: 2,
@@ -91,7 +91,7 @@ export const notices: Notice[] = [
     id: 'n_001',
     type: 'task_result',
     title: '设备批量入库任务已完成',
-    body: '本次入库共 98 条成功,2 条失败。详情见任务中心 task_demo_001。',
+    body: '本次入库共 98 条成功,2 条失败。详情见数据中心。',
     createdAt: '2026-06-25T00:30:00Z',
     read: false,
   },
@@ -106,16 +106,16 @@ export const notices: Notice[] = [
   {
     id: 'n_003',
     type: 'system',
-    title: '您的客户已被转移',
-    body: '客户 cust_demo_005 已由 Bob 转移至 Carol 名下,操作时间 2026-06-23 18:45。',
+    title: '您的用户已被转移',
+    body: '用户 cust_0005 已由 Bob 转移至 Carol 名下,操作时间 2026-06-23 18:45。',
     createdAt: '2026-06-23T10:45:00Z',
     read: false,
   },
   {
     id: 'n_004',
     type: 'task_result',
-    title: '异步导出任务已完成',
-    body: '60 天数据导出 task_demo_002 已就绪,下载链接 7 天内有效。',
+    title: '数据下载任务已完成',
+    body: '60 天数据下载已就绪,下载链接 7 天内有效。',
     createdAt: '2026-06-22T03:20:00Z',
     read: true,
   },
